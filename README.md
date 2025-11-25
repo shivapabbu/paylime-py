@@ -1,49 +1,56 @@
 # Paylime Testing Framework
 
-A modern, well-organized browser automation testing framework built with Playwright and TypeScript. This framework provides a clean structure for writing, organizing, and executing browser-based tests.
+A modern, well-organized browser automation testing framework built with **Python**, **pytest**, and **Playwright**. This framework provides a clean structure for writing, organizing, and executing browser-based tests.
 
 ## 🚀 Features
 
+- **Python-based**: Built with Python and pytest for easy test development
 - **Modern Browser Automation**: Built on Playwright for fast and reliable browser testing
-- **TypeScript Support**: Full TypeScript support for type-safe test development
 - **Clean Organization**: Well-structured project layout following industry best practices
 - **Multiple Browser Support**: Test across Chromium, Firefox, and WebKit
-- **Mobile Testing**: Built-in support for mobile viewport testing
+- **Selenium-like Experience**: Visible browser by default so you can see all navigation
 - **Comprehensive Reporting**: HTML reports, screenshots, and video recordings
 - **Reusable Utilities**: Helper functions and utilities for common operations
 
 ## 📋 Prerequisites
 
-- Node.js (v18 or higher)
-- npm or yarn package manager
+- Python 3.8 or higher
+- pip (Python package manager)
 
 ## 🛠️ Installation
 
-1. **Install dependencies:**
+1. **Install Python dependencies:**
    ```bash
-   npm install
+   pip install -r requirements.txt
    ```
 
 2. **Install Playwright browsers:**
    ```bash
-   npm run install:browsers
+   playwright install
+   ```
+
+3. **Verify installation:**
+   ```bash
+   pytest --version
+   playwright --version
    ```
 
 ## 📁 Project Structure
 
 ```
 paylime-test/
-├── tests/                    # Test files
-│   ├── boeing-india.spec.ts # Boeing LCS Dev website test (sample)
-│   ├── example.spec.ts      # Example test suite
-│   └── browser-navigation.spec.ts  # Browser navigation tests
-├── utils/                    # Utility functions and helpers
-│   ├── browser-helper.ts    # Browser operation utilities
-│   └── test-config.ts       # Test configuration
-├── playwright.config.ts      # Playwright configuration
-├── tsconfig.json            # TypeScript configuration
-├── package.json             # Project dependencies
-└── README.md               # This file
+├── tests/                          # Test files
+│   ├── test_boeing_lcs_interactive.py  # Interactive Boeing LCS tests (sample)
+│   ├── test_boeing_india.py        # Boeing LCS Dev website tests
+│   ├── test_browser_navigation.py # Browser navigation tests
+│   └── test_example.py            # Example test suite
+├── utils/                          # Utility functions and helpers
+│   ├── browser_helper.py          # Browser operation utilities
+│   └── test_config.py             # Test configuration
+├── conftest.py                     # Pytest configuration and fixtures
+├── pytest.ini                     # Pytest settings
+├── requirements.txt               # Python dependencies
+└── README.md                      # This file
 ```
 
 ## 🧪 Running Tests
@@ -53,43 +60,47 @@ paylime-test/
 
 ```bash
 # Run interactive Boeing LCS tests with visible browser
-npm run test:interactive
+pytest tests/test_boeing_lcs_interactive.py --headed
 
 # Or run all Boeing tests with visible browser
-npm run test:boeing
+pytest tests/test_boeing_india.py --headed
 
-# Or run any test with visible browser
-npm run test:visible
+# Run all tests with visible browser
+pytest --headed
 ```
 
-### Run all tests
+### Run all tests (visible browser by default)
 ```bash
-npm test
+pytest
+# Or explicitly with visible browser
+pytest --headed
 ```
 
-### Run tests in headed mode (visible browser)
+### Run tests in headless mode (no visible browser)
 ```bash
-npm run test:headed
-```
-
-### Run tests with UI mode (interactive)
-```bash
-npm run test:ui
-```
-
-### Run tests in debug mode
-```bash
-npm run test:debug
+HEADLESS=true pytest
 ```
 
 ### Run specific test file
 ```bash
-npx playwright test tests/example.spec.ts
+pytest tests/test_example.py
+```
+
+### Run specific test
+```bash
+pytest tests/test_boeing_lcs_interactive.py::TestBoeingLCSInteractive::test_open_browser_and_navigate_to_boeing_lcs_dev_website
 ```
 
 ### Run tests for specific browser
 ```bash
-npx playwright test --project=chromium
+pytest --browser chromium
+pytest --browser firefox
+pytest --browser webkit
+```
+
+### Run with HTML report
+```bash
+pytest --html=test-results/report.html
 ```
 
 ## 📝 Writing Tests
@@ -98,91 +109,98 @@ npx playwright test --project=chromium
 
 The framework includes a sample test for the Boeing LCS Dev website (`https://lcs-dev.web.boeing.com/`):
 
-```typescript
-import { test, expect } from '@playwright/test';
+```python
+import pytest
+from playwright.sync_api import Page
+from utils.browser_helper import BrowserHelper
 
-test('should open Boeing LCS Dev website and verify page loads', async ({ page }) => {
-  // Navigate to Boeing LCS Dev website
-  await page.goto('https://lcs-dev.web.boeing.com/');
-  
-  // Wait for page to load
-  await page.waitForLoadState('networkidle');
-  
-  // Verify URL contains lcs-dev.web.boeing.com
-  expect(page.url()).toContain('lcs-dev.web.boeing.com');
-});
-```
-
-Run the sample test:
-```bash
-npx playwright test tests/boeing-india.spec.ts
+class TestBoeingLCS:
+    BOEING_URL = "https://lcs-dev.web.boeing.com/"
+    
+    def test_open_website(self, page: Page):
+        browser_helper = BrowserHelper(page)
+        browser_helper.navigate_to_url(self.BOEING_URL)
+        browser_helper.wait_for_page_load()
+        
+        assert "lcs-dev.web.boeing.com" in browser_helper.get_current_url()
 ```
 
 ### Basic Test Example
 
-```typescript
-import { test, expect } from '@playwright/test';
+```python
+import pytest
+from playwright.sync_api import Page, expect
 
-test('should open browser and navigate to URL', async ({ page }) => {
-  // Navigate to a URL
-  await page.goto('https://lcs-dev.web.boeing.com/');
-  
-  // Verify page loaded
-  await expect(page).toHaveURL(/lcs-dev\.web\.boeing\.com/);
-});
+def test_open_browser_and_navigate_to_url(page: Page):
+    # Navigate to a URL
+    page.goto("https://lcs-dev.web.boeing.com/")
+    
+    # Verify page loaded
+    expect(page).to_have_url(".*lcs-dev\\.web\\.boeing\\.com.*")
 ```
 
 ### Using Browser Helper
 
-```typescript
-import { test } from '@playwright/test';
-import { BrowserHelper } from '../utils/browser-helper';
+```python
+from utils.browser_helper import BrowserHelper
 
-test('should use browser helper', async ({ page }) => {
-  const browserHelper = new BrowserHelper(page);
-  
-  // Navigate with retry logic
-  await browserHelper.navigateToUrl('https://example.com');
-  
-  // Take screenshot
-  await browserHelper.takeScreenshot('test-screenshot');
-  
-  // Get page information
-  const title = await browserHelper.getPageTitle();
-  console.log(`Page title: ${title}`);
-});
+def test_use_browser_helper(page: Page):
+    browser_helper = BrowserHelper(page)
+    
+    # Navigate with retry logic
+    browser_helper.navigate_to_url("https://lcs-dev.web.boeing.com/")
+    
+    # Take screenshot
+    browser_helper.take_screenshot("test-screenshot")
+    
+    # Get page information
+    title = browser_helper.get_page_title()
+    print(f"Page title: {title}")
 ```
 
 ## ⚙️ Configuration
 
 ### Environment Variables
 
-Create a `.env` file in the root directory:
+Create a `.env` file in the root directory (optional):
 
 ```env
 BASE_URL=https://lcs-dev.web.boeing.com
 ENVIRONMENT=development
 TEST_URL=https://lcs-dev.web.boeing.com
+HEADLESS=false
+SLOW_MO=500
 ```
 
-### Playwright Configuration
+### Pytest Configuration
 
-Edit `playwright.config.ts` to customize:
-- Test directory
-- Browser projects
-- Timeouts
-- Screenshots and videos
+Edit `pytest.ini` to customize:
+- Test paths
+- Markers
+- Report options
+- Verbosity
+
+### Conftest.py
+
+Edit `conftest.py` to customize:
+- Browser launch arguments
 - Base URL
+- Page fixtures
+- Test setup/teardown
 
 ## 📊 Test Reports
 
 After running tests, view the HTML report:
 
 ```bash
-npm run test:report
+# Generate HTML report
+pytest --html=test-results/report.html
+
+# Open the report
+open test-results/report.html
 ```
 
-Reports are generated in the `playwright-report/` directory.
+Reports are generated in the `test-results/` directory.
 
 ## 🎯 Best Practices
 
@@ -199,13 +217,13 @@ Reports are generated in the `playwright-report/` directory.
 
 The `BrowserHelper` class provides common browser operations:
 
-- `navigateToUrl()` - Navigate with retry logic
-- `waitForPageLoad()` - Wait for page to fully load
-- `takeScreenshot()` - Take timestamped screenshots
-- `getCurrentUrl()` - Get current page URL
-- `getPageTitle()` - Get page title
-- `isElementVisible()` - Check element visibility
-- `waitForElement()` - Wait for element to appear
+- `navigate_to_url()` - Navigate with retry logic
+- `wait_for_page_load()` - Wait for page to fully load
+- `take_screenshot()` - Take timestamped screenshots
+- `get_current_url()` - Get current page URL
+- `get_page_title()` - Get page title
+- `is_element_visible()` - Check element visibility
+- `wait_for_element()` - Wait for element to appear
 
 ### TestConfig
 
@@ -219,23 +237,26 @@ Centralized configuration for:
 
 ### Visual Debugging
 ```bash
-npm run test:debug
+pytest --headed --pdb
+```
+
+### Run with slower speed
+```bash
+SLOW_MO=1000 pytest --headed
 ```
 
 ### Code Generation
 Generate test code by recording interactions:
 ```bash
-npm run test:codegen
+playwright codegen https://lcs-dev.web.boeing.com/
 ```
-
-### Trace Viewer
-Traces are automatically captured on test failures. View them in the HTML report.
 
 ## 📦 Dependencies
 
-- **@playwright/test**: Playwright testing framework
-- **typescript**: TypeScript compiler
-- **@types/node**: Node.js type definitions
+- **pytest**: Testing framework
+- **pytest-playwright**: Playwright integration for pytest
+- **playwright**: Browser automation library
+- **pytest-html**: HTML report generation
 
 ## 🤝 Contributing
 
@@ -255,4 +276,3 @@ For issues and questions, please contact the Paylime Testing Team.
 ---
 
 **Happy Testing! 🎉**
-

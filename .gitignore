@@ -1,16 +1,40 @@
-# Dependencies
-node_modules/
-package-lock.json
-yarn.lock
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+venv/
+env/
+ENV/
+.venv
 
 # Test results
 test-results/
+.pytest_cache/
+.coverage
+htmlcov/
+*.cover
+.hypothesis/
+
+# Playwright
 playwright-report/
 playwright/.cache/
-
-# Build outputs
-dist/
-*.log
 
 # Environment variables
 .env
@@ -22,12 +46,17 @@ dist/
 *.swp
 *.swo
 *~
+.pytype/
 
 # OS
 .DS_Store
 Thumbs.db
 
-# Coverage
-coverage/
-.nyc_output/
+# Logs
+*.log
+
+# Node (if any npm scripts are used)
+node_modules/
+package-lock.json
+yarn.lock
 

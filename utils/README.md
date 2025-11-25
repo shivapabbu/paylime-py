@@ -4,7 +4,7 @@ This directory contains utility functions and helper classes used across tests.
 
 ## Files
 
-### browser-helper.ts
+### browser_helper.py
 
 The `BrowserHelper` class provides reusable browser operations:
 
@@ -16,17 +16,16 @@ The `BrowserHelper` class provides reusable browser operations:
 
 #### Usage Example
 
-```typescript
-import { BrowserHelper } from '../utils/browser-helper';
+```python
+from utils.browser_helper import BrowserHelper
 
-test('example', async ({ page }) => {
-  const helper = new BrowserHelper(page);
-  await helper.navigateToUrl('https://example.com');
-  await helper.takeScreenshot('my-test');
-});
+def test_example(page: Page):
+    helper = BrowserHelper(page)
+    helper.navigate_to_url("https://example.com")
+    helper.take_screenshot("my-test")
 ```
 
-### test-config.ts
+### test_config.py
 
 Centralized configuration for the test framework:
 
@@ -37,20 +36,20 @@ Centralized configuration for the test framework:
 
 #### Usage Example
 
-```typescript
-import { TestConfig, getBaseUrl } from '../utils/test-config';
+```python
+from utils.test_config import TestConfig, get_base_url
 
-const url = getBaseUrl();
-const timeout = TestConfig.timeouts.navigation;
+url = get_base_url()
+timeout = TestConfig.TIMEOUTS["navigation"]
 ```
 
 ## Adding New Utilities
 
 When adding new utility files:
 
-1. Follow the existing naming convention (`*-helper.ts` or `*-config.ts`)
+1. Follow the existing naming convention (`*_helper.py` or `*_config.py`)
 2. Export classes or functions for reusability
-3. Add JSDoc comments for documentation
+3. Add docstrings for documentation
 4. Update this README with usage examples
 
 ## Best Practices
@@ -58,6 +57,5 @@ When adding new utility files:
 1. **Single Responsibility**: Each utility should have a clear purpose
 2. **Reusability**: Write utilities that can be used across multiple tests
 3. **Error Handling**: Include proper error handling and logging
-4. **Type Safety**: Use TypeScript types for better code safety
-5. **Documentation**: Add comments explaining complex logic
-
+4. **Type Hints**: Use type hints for better code clarity
+5. **Documentation**: Add docstrings explaining complex logic

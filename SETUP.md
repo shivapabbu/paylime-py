@@ -1,22 +1,29 @@
 # Setup Guide
 
-Quick setup guide for the Paylime Testing Framework.
+Quick setup guide for the Paylime Testing Framework (Python).
 
 ## Initial Setup
 
-1. **Install Node.js dependencies:**
+1. **Install Python (if not already installed):**
    ```bash
-   npm install
+   # Check Python version (should be 3.8+)
+   python3 --version
    ```
 
-2. **Install Playwright browsers:**
+2. **Install Python dependencies:**
    ```bash
-   npm run install:browsers
+   pip install -r requirements.txt
    ```
 
-3. **Verify installation:**
+3. **Install Playwright browsers:**
    ```bash
-   npx playwright --version
+   playwright install
+   ```
+
+4. **Verify installation:**
+   ```bash
+   pytest --version
+   playwright --version
    ```
 
 ## Configuration
@@ -24,16 +31,23 @@ Quick setup guide for the Paylime Testing Framework.
 1. **Set environment variables (optional):**
    Create a `.env` file in the root directory:
    ```env
-   BASE_URL=https://your-test-url.com
+   BASE_URL=https://lcs-dev.web.boeing.com
    ENVIRONMENT=development
+   HEADLESS=false
+   SLOW_MO=500
    ```
 
-2. **Update Playwright config (if needed):**
-   Edit `playwright.config.ts` to customize:
+2. **Update pytest config (if needed):**
+   Edit `pytest.ini` to customize:
+   - Test paths
+   - Markers
+   - Report options
+
+3. **Update conftest.py (if needed):**
+   Edit `conftest.py` to customize:
+   - Browser launch arguments
    - Base URL
-   - Browser projects
-   - Timeouts
-   - Screenshot/video settings
+   - Fixtures
 
 ## Quick Start
 
@@ -41,35 +55,36 @@ Quick setup guide for the Paylime Testing Framework.
 
 1. **Run interactive Boeing LCS tests (visible browser with navigation):**
    ```bash
-   npm run test:interactive
+   pytest tests/test_boeing_lcs_interactive.py --headed
    ```
    This will open the browser visibly and you'll see all navigation happening!
 
 2. **Run Boeing tests with visible browser:**
    ```bash
-   npm run test:boeing
+   pytest tests/test_boeing_india.py --headed
    ```
 
 3. **Run any test with visible browser:**
    ```bash
-   npm run test:visible
+   pytest --headed
    ```
 
 ### Other Test Commands
 
 4. **Run the sample Boeing test (headless):**
    ```bash
-   npx playwright test tests/boeing-india.spec.ts
+   pytest tests/test_boeing_india.py
    ```
 
 5. **Run all tests:**
    ```bash
-   npm test
+   pytest
    ```
 
 6. **View test results:**
    ```bash
-   npm run test:report
+   pytest --html=test-results/report.html
+   open test-results/report.html
    ```
 
 ## Next Steps
@@ -80,18 +95,40 @@ Quick setup guide for the Paylime Testing Framework.
 
 ## Troubleshooting
 
-### Browsers not installed
+### Python not found
 ```bash
-npm run install:browsers
+# Install Python 3.8+ from python.org or use package manager
+# macOS: brew install python3
+# Linux: sudo apt-get install python3
 ```
 
-### TypeScript errors
+### Dependencies not installing
 ```bash
-npm install --save-dev typescript @types/node
+pip install --upgrade pip
+pip install -r requirements.txt
+```
+
+### Browsers not installed
+```bash
+playwright install
 ```
 
 ### Permission issues (Linux)
 ```bash
-npx playwright install-deps
+playwright install-deps
 ```
 
+### Virtual Environment (Recommended)
+```bash
+# Create virtual environment
+python3 -m venv venv
+
+# Activate virtual environment
+# macOS/Linux:
+source venv/bin/activate
+# Windows:
+venv\Scripts\activate
+
+# Install dependencies
+pip install -r requirements.txt
+```
